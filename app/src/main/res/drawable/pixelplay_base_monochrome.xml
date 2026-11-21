@@ -5,17 +5,13 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!--
-        Courser Audio Course Player — Base Monochrome Vector Replacement
-        Safeguards legacy references pointing to pixelplay_base_monochrome.
-    -->
-
+    <!-- Courser Audio Course Player — Base Monochrome Vector Replacement -->
     <group
         android:name="courser_base_monochrome_group"
         android:pivotX="54"
         android:pivotY="54"
-        android:scaleX="0.90"
-        android:scaleY="0.90">
+        android:scaleX="0.74"
+        android:scaleY="0.74">
 
         <!-- Pillar 1: Tall Bookmark Ribbon Anchor with V-notch -->
         <path

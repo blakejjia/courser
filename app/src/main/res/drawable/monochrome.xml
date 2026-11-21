@@ -10,8 +10,8 @@
         android:name="courser_monochrome_group"
         android:pivotX="54"
         android:pivotY="54"
-        android:scaleX="0.90"
-        android:scaleY="0.90">
+        android:scaleX="0.74"
+        android:scaleY="0.74">
 
         <!-- Pillar 1: Tall Bookmark Ribbon Anchor with V-notch -->
         <path

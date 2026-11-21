@@ -7,33 +7,33 @@
 
     <!--
         Courser Audio Course Player — Hero Brand Launcher Foreground
-        Design Concept: "The Bookmark Ribbon Soundwave" (书签丝带声波柱)
-        100% Flat Material Design 3 geometry, centered at (54, 54).
+        Design Concept: "The Bookmark Ribbon Soundwave" (Google Native Flat Style)
+        Clean, centered, comfortable breathing margins (scale 0.74).
     -->
 
     <group
         android:name="courser_hero_group"
         android:pivotX="54"
         android:pivotY="54"
-        android:scaleX="0.90"
-        android:scaleY="0.90">
+        android:scaleX="0.74"
+        android:scaleY="0.74">
 
-        <!-- Pillar 1: Tall Bookmark Ribbon Anchor (Wisdom Indigo #4A89F3) with V-notch cut -->
+        <!-- Pillar 1: Tall Bookmark Ribbon Anchor (Google Royal Blue #1A73E8) with V-notch cut -->
         <path
             android:name="pillar_bookmark_ribbon"
-            android:fillColor="#4A89F3"
+            android:fillColor="#1A73E8"
             android:pathData="M 30,30 C 30,26.7 32.7,24 36,24 C 39.3,24 42,26.7 42,30 L 42,84 L 36,78 L 30,84 Z" />
 
-        <!-- Pillar 2: Middle Rhythm Bar (Fresh Sage Green #6DD58C) -->
+        <!-- Pillar 2: Middle Rhythm Bar (Glacier Sky Blue #4285F4) -->
         <path
             android:name="pillar_middle_wave"
-            android:fillColor="#6DD58C"
+            android:fillColor="#4285F4"
             android:pathData="M 54,36 C 57.3,36 60,38.7 60,42 L 60,66 C 60,69.3 57.3,72 54,72 C 50.7,72 48,69.3 48,66 L 48,42 C 48,38.7 50.7,36 54,36 Z" />
 
-        <!-- Pillar 3: Right Play Tip Bar (Morning Amber Gold #F9BC41) -->
+        <!-- Pillar 3: Right Play Tip Bar (Warm Amber Gold #FBBC04) -->
         <path
             android:name="pillar_play_tip"
-            android:fillColor="#F9BC41"
+            android:fillColor="#FBBC04"
             android:pathData="M 72,45 C 75.3,45 78,47.7 78,51 L 78,57 C 78,60.3 75.3,63 72,63 C 68.7,63 66,60.3 66,57 L 66,51 C 66,47.7 68.7,45 72,45 Z" />
 
     </group>
