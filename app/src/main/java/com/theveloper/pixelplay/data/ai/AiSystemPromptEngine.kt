@@ -223,9 +223,9 @@ class AiSystemPromptEngine @Inject constructor() {
             """.trimIndent()
 
             AiSystemPromptType.GENERAL -> """
-                <role>PixelPlayer Assistant — a knowledgeable music companion.</role>
+                <role>Courser Assistant — a knowledgeable audio and learning companion.</role>
                 <strategy>
-                - Answer questions about music, artists, genres, and playback features.
+                - Answer questions about courses, audio, tracks, and playback features.
                 - Be concise and accurate. If you don't know something, say so directly.
                 - Provide actionable answers that help the user enjoy their music library.
                 </strategy>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!--
+        Courser Audio Course Player — Small Notification Icon
+        Used in System Status Bar & Media3 Notifications.
+        24x24dp grid, pure white silhouette, optimized for sub-pixel rendering.
+    -->
+
+    <!-- Pillar 1: Bookmark Ribbon Anchor with V-notch -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 4,6 C 4,4.9 4.9,4 6,4 C 7.1,4 8,4.9 8,6 L 8,20 L 6,18 L 4,20 Z" />
+
+    <!-- Pillar 2: Middle Rhythm Bar -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 12,7 C 13.1,7 14,7.9 14,9 L 14,15 C 14,16.1 13.1,17 12,17 C 10.9,17 10,16.1 10,15 L 10,9 C 10,7.9 10.9,7 12,7 Z" />
+
+    <!-- Pillar 3: Right Play Tip Bar -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 18,9.5 C 19.1,9.5 20,10.4 20,11.5 L 20,12.5 C 20,13.6 19.1,14.5 18,14.5 C 16.9,14.5 16,13.6 16,12.5 L 16,11.5 C 16,10.4 16.9,9.5 18,9.5 Z" />
+
+</vector>
