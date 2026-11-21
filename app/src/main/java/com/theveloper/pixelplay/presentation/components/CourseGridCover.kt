@@ -82,7 +82,7 @@ fun extractCourseFourChars(name: String): String {
 /**
  * Dynamic Material 3 Expressive Poster Cover for Courser.
  *
- * Implements the PixelPlayer automatic card generation system:
+ * Implements the Courser automatic card generation system:
  * - 20-tone adaptive dark/light Material 3 palette from [GenreThemeUtils]
  * - Stylized variable typography engine using `gflex_variable` / `genre_variable`
  * - Bottom-right oversized semi-transparent watermark illustration bleeding off edges
@@ -106,7 +106,7 @@ fun CourseGridCover(
 }
 
 /**
- * Procedural artistic cover generator adapted from PixelPlayer's genre card visual engine.
+ * Procedural artistic cover generator for Courser course cards.
  */
 @Composable
 fun CoursePosterCover(

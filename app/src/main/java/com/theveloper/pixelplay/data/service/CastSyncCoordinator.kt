@@ -56,7 +56,7 @@ internal class CastSyncCoordinator(
     private val requestWidgetUpdate: (force: Boolean) -> Unit,
 ) {
     private companion object {
-        private const val TAG = "MusicService_PixelPlay"
+        private const val TAG = "MusicService_Courser"
     }
 
     private var sessionManager: SessionManager? = null
