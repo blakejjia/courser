@@ -1136,7 +1136,7 @@ suspend fun markDirectoryRulesVersionApplied(version: Int) {
     }
 
     val libraryNavigationModeFlow: Flow<String> =
-        pref { it[PreferencesKeys.LIBRARY_NAVIGATION_MODE] ?: LibraryNavigationMode.TAB_ROW }
+        pref { it[PreferencesKeys.LIBRARY_NAVIGATION_MODE] ?: LibraryNavigationMode.COMPACT_PILL }
 
     suspend fun setLibraryNavigationMode(mode: String) {
         dataStore.edit { it[PreferencesKeys.LIBRARY_NAVIGATION_MODE] = mode }

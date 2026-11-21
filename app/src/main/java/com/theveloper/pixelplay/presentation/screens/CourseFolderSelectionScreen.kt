@@ -63,10 +63,15 @@ fun CourseFolderSelectionScreen(
     viewModel: CourseFolderSelectionViewModel = hiltViewModel(),
     playerViewModel: PlayerViewModel = hiltViewModel(),
     isSetupFlow: Boolean = false,
+    initialTab: CourseSourceTab = CourseSourceTab.LOCAL,
     onContinueSetup: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(initialTab) {
+        viewModel.selectTab(initialTab)
+    }
 
     val stablePlayerState by playerViewModel.stablePlayerState.collectAsStateWithLifecycle()
     val isMiniPlayerVisible = !isSetupFlow && stablePlayerState.currentSong != null && stablePlayerState.currentSong != Song.emptySong()
