@@ -5,7 +5,7 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Courser Audio Course Player — Unified Monochrome Silhouette -->
+    <!-- Courser Audio Course Player — Unified Monochrome Silhouette (Bold) -->
     <group
         android:name="courser_monochrome_group"
         android:pivotX="54"
@@ -13,20 +13,20 @@
         android:scaleX="0.74"
         android:scaleY="0.74">
 
-        <!-- Pillar 1: Tall Bookmark Ribbon Anchor with V-notch -->
+        <!-- Pillar 1: Bold Bookmark Ribbon Anchor -->
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M 30,30 C 30,26.7 32.7,24 36,24 C 39.3,24 42,26.7 42,30 L 42,84 L 36,78 L 30,84 Z" />
+            android:pathData="M 25,32 C 25,27.6 28.6,24 33,24 C 37.4,24 41,27.6 41,32 L 41,84 L 33,76 L 25,84 Z" />
 
-        <!-- Pillar 2: Middle Rhythm Bar -->
+        <!-- Pillar 2: Bold Middle Rhythm Bar -->
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M 54,36 C 57.3,36 60,38.7 60,42 L 60,66 C 60,69.3 57.3,72 54,72 C 50.7,72 48,69.3 48,66 L 48,42 C 48,38.7 50.7,36 54,36 Z" />
+            android:pathData="M 54,36 C 58.4,36 62,39.6 62,44 L 62,64 C 62,68.4 58.4,72 54,72 C 49.6,72 46,68.4 46,64 L 46,44 C 46,39.6 49.6,36 54,36 Z" />
 
-        <!-- Pillar 3: Right Play Tip Bar -->
+        <!-- Pillar 3: Bold Right Play Tip Bar -->
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M 72,45 C 75.3,45 78,47.7 78,51 L 78,57 C 78,60.3 75.3,63 72,63 C 68.7,63 66,60.3 66,57 L 66,51 C 66,47.7 68.7,45 72,45 Z" />
+            android:pathData="M 75,44 C 79.4,44 83,47.6 83,52 L 83,56 C 83,60.4 79.4,64 75,64 C 70.6,64 67,60.4 67,56 L 67,52 C 67,47.6 70.6,44 75,44 Z" />
 
     </group>
 
