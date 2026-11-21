@@ -83,7 +83,9 @@ fun CourseTile(
     onLongClick: (() -> Unit)? = null,
     onSelectionToggle: (() -> Unit)? = null,
     isReorderMode: Boolean = false,
-    dragHandle: (@Composable () -> Unit)? = null
+    dragHandle: (@Composable () -> Unit)? = null,
+    customSubtitle: String? = null,
+    trailingAction: (@Composable () -> Unit)? = null
 ) {
     val selectionScale by animateFloatAsState(
         targetValue = if (isSelected) 0.98f else 1f,
@@ -215,7 +217,7 @@ fun CourseTile(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = subtitleText,
+                        text = customSubtitle ?: subtitleText,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -225,7 +227,7 @@ fun CourseTile(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                // Action area: Pin icon, Drag handle (in reorder mode), Play button, or Selection check
+                // Action area: Pin icon, Drag handle (in reorder mode), Play button, Trailing action or Selection check
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -233,6 +235,10 @@ fun CourseTile(
                     if (isReorderMode && dragHandle != null) {
                         dragHandle()
                     } else {
+                        if (trailingAction != null) {
+                            trailingAction()
+                        }
+
                         if (isPinned) {
                             Icon(
                                 imageVector = Icons.Rounded.PushPin,
