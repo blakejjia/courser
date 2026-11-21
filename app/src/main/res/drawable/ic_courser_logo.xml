@@ -8,35 +8,35 @@
     <!--
         Courser Audio Course Player — In-App Brand Logo
         Used across app surfaces (e.g. About Screen, Welcome Dialogs).
-        Features a Deep Slate Navy rounded container (#141B2B) and
-        the Bookmark Ribbon Soundwave hero emblem.
+        Features a clean Light Ceramic squircle container and
+        the Google-native Bookmark Ribbon Soundwave emblem.
     -->
 
-    <!-- Self-contained Squircle Background Container -->
+    <!-- Self-contained Light Squircle Background Container -->
     <path
-        android:fillColor="#141B2B"
+        android:fillColor="#F1F5F9"
         android:pathData="M 54,10 C 78,10 98,30 98,54 C 98,78 78,98 54,98 C 30,98 10,78 10,54 C 10,30 30,10 54,10 Z" />
 
     <group
         android:name="courser_logo_group"
         android:pivotX="54"
         android:pivotY="54"
-        android:scaleX="0.82"
-        android:scaleY="0.82">
+        android:scaleX="0.74"
+        android:scaleY="0.74">
 
-        <!-- Pillar 1: Tall Bookmark Ribbon Anchor (#4A89F3) with V-notch -->
+        <!-- Pillar 1: Tall Bookmark Ribbon Anchor (#1A73E8) with V-notch -->
         <path
-            android:fillColor="#4A89F3"
+            android:fillColor="#1A73E8"
             android:pathData="M 30,30 C 30,26.7 32.7,24 36,24 C 39.3,24 42,26.7 42,30 L 42,84 L 36,78 L 30,84 Z" />
 
-        <!-- Pillar 2: Middle Rhythm Bar (#6DD58C) -->
+        <!-- Pillar 2: Middle Rhythm Bar (#4285F4) -->
         <path
-            android:fillColor="#6DD58C"
+            android:fillColor="#4285F4"
             android:pathData="M 54,36 C 57.3,36 60,38.7 60,42 L 60,66 C 60,69.3 57.3,72 54,72 C 50.7,72 48,69.3 48,66 L 48,42 C 48,38.7 50.7,36 54,36 Z" />
 
-        <!-- Pillar 3: Right Play Tip Bar (#F9BC41) -->
+        <!-- Pillar 3: Right Play Tip Bar (#FBBC04) -->
         <path
-            android:fillColor="#F9BC41"
+            android:fillColor="#FBBC04"
             android:pathData="M 72,45 C 75.3,45 78,47.7 78,51 L 78,57 C 78,60.3 75.3,63 72,63 C 68.7,63 66,60.3 66,57 L 66,51 C 66,47.7 68.7,45 72,45 Z" />
 
     </group>
