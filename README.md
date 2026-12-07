@@ -1,8 +1,7 @@
 # Courser 🎓
 
 <p align="center">
-  <!-- PLACEHOLDER: App Logo / Banner (e.g. assets/courser_banner.png or assets/PixelPlayer.svg) -->
-  <img src="assets/PixelPlayer.svg" alt="Courser Logo" height="180"/>
+  <img src="assets/courser-logo.svg" alt="Courser Logo" height="140"/>
 </p>
 
 <p align="center">
@@ -22,20 +21,19 @@
 
 ---
 
-## 📸 Screenshots & Showcase
+## 📸 Screenshots
 
 <p align="center">
-  <!-- PLACEHOLDER: Screenshot 1 - Home Screen & Today's Learn -->
-  <img src="assets/screenshot1.jpg" alt="Today's Learn & Course Shelf" width="22%" style="border-radius:18px; margin: 4px;"/>
-  <!-- PLACEHOLDER: Screenshot 2 - Course Detail & Lesson List -->
-  <img src="assets/screenshot2.jpg" alt="Course Detail & Progress" width="22%" style="border-radius:18px; margin: 4px;"/>
-  <!-- PLACEHOLDER: Screenshot 3 - Modern Player Screen -->
-  <img src="assets/screenshot3.jpg" alt="Player Screen & Seeking" width="22%" style="border-radius:18px; margin: 4px;"/>
-  <!-- PLACEHOLDER: Screenshot 4 - Library & Search -->
-  <img src="assets/screenshot4.jpg" alt="Course Library & Search" width="22%" style="border-radius:18px; margin: 4px;"/>
+  <img src="assets/screenshot-course-detail.jpg" alt="Course detail with per-lesson progress" width="30%"/>
+  <img src="assets/screenshot-now-playing.jpg" alt="Now Playing with speed control and course artwork" width="30%"/>
+  <img src="assets/screenshot-settings.jpg" alt="Settings with learning goals, AI integration and accounts" width="30%"/>
 </p>
 
-> _(Screenshots above reflect current design. Replace with your updated Courser high-res captures in `assets/`.)_
+<p align="center">
+  <em>Course detail with per-lesson completion · Now Playing with speed control · Distraction-free Settings</em>
+</p>
+
+> All captures above are from the current Courser build. If you update them, keep the same file names in `assets/` so this page stays in sync.
 
 ---
 
@@ -101,7 +99,7 @@ Courser Architecture
 | **UI Framework** | Jetpack Compose | BOM 2026.06.00 / M3 1.5.0 | Material Design 3 Expressive components |
 | **Audio Pipeline** | AndroidX Media3 ExoPlayer | 1.10.1 | Dual player engine with FFmpeg extensions |
 | **Local Proxy Server** | Ktor CIO | 3.5.0 | Embedded HTTP loopback proxy for cloud streaming |
-| **Database** | Room | 2.8.4 (v42) | SQLite FTS4 full-text search & relational entities |
+| **Database** | Room | 2.8.4 (v45) | SQLite FTS4 full-text search & relational entities |
 | **Dependency Injection**| Dagger Hilt | 2.59.2 | Dependency injection with KSP2 |
 | **Cloud & Networking** | Google Drive API + OkHttp | OkHttp 5.4.0 | OAuth token auto-refresh & differential sync |
 | **Image Loading** | Coil Compose | 2.7.0 | Custom 40MB memory + 100MB disk art cache |
