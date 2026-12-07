@@ -1029,23 +1029,45 @@ class PlaylistViewModel @Inject constructor(
 
     fun toggleUseAiReorder(playlistId: String) {
         viewModelScope.launch {
-            val allAiReordered = playlistPreferencesRepository.aiReorderedSongIdsByPlaylistFlow.first()
-            val cachedIds = allAiReordered[playlistId].orEmpty()
-            if (cachedIds.isEmpty()) {
-                // First time: run AI reorder
-                reorderPlaylistWithAi(playlistId)
+            val useReorderPlaylists = playlistPreferencesRepository.useAiReorderPlaylistsFlow.first()
+            val currentlyUsing = playlistId in useReorderPlaylists
+            val newUsing = !currentlyUsing
+            if (newUsing) {
+                val cachedIds = playlistPreferencesRepository
+                    .aiReorderedSongIdsByPlaylistFlow.first()[playlistId]
+                    .orEmpty()
+                val currentSongIds = _uiState.value.currentPlaylistSongs.map { it.id }.toSet()
+                val cacheIsUsable = cachedIds.isNotEmpty() && cachedIds.any { it in currentSongIds }
+                if (!cacheIsUsable) {
+                    // No usable cache (never generated, or stale after tracks changed): run AI now.
+                    reorderPlaylistWithAi(playlistId)
+                    return@launch
+                }
+            }
+            playlistPreferencesRepository.setUseAiReorder(playlistId, newUsing)
+            playlistPreferencesRepository.setPlaylistSongOrderMode(
+                playlistId,
+                if (newUsing) SortOption.SongAiOrder.storageKey else MANUAL_ORDER_MODE
+            )
+            val mode = if (newUsing) {
+                PlaylistSongsOrderMode.Sorted(SortOption.SongAiOrder)
             } else {
-                // Subsequent toggle: switch locally without API call
-                val useReorderPlaylists = playlistPreferencesRepository.useAiReorderPlaylistsFlow.first()
-                val currentlyUsing = playlistId in useReorderPlaylists
-                val newUsing = !currentlyUsing
-                playlistPreferencesRepository.setUseAiReorder(playlistId, newUsing)
-                _uiState.update {
-                    it.copy(isUsingAiReorder = newUsing)
-                }
-                if (_uiState.value.currentPlaylistDetails?.id == playlistId) {
-                    loadPlaylistDetails(playlistId)
-                }
+                PlaylistSongsOrderMode.Manual
+            }
+            _uiState.update {
+                it.copy(
+                    isUsingAiReorder = newUsing,
+                    currentPlaylistSongsSortOption = if (newUsing) {
+                        SortOption.SongAiOrder
+                    } else {
+                        it.currentPlaylistSongsSortOption
+                    },
+                    playlistSongsOrderMode = mode,
+                    playlistOrderModes = it.playlistOrderModes + (playlistId to mode)
+                )
+            }
+            if (_uiState.value.currentPlaylistDetails?.id == playlistId) {
+                loadPlaylistDetails(playlistId)
             }
         }
     }
@@ -1105,17 +1127,22 @@ class PlaylistViewModel @Inject constructor(
 
     fun toggleUseAiCleanedTitles(playlistId: String) {
         viewModelScope.launch {
-            val allCleanedTitles = playlistPreferencesRepository.aiCleanedTitlesByPlaylistFlow.first()
-            val cleanedTitles = allCleanedTitles[playlistId].orEmpty()
-            if (cleanedTitles.isEmpty()) {
-                // First-time toggle: auto-fetch AI cleaned titles via dedicated rename API
-                fetchAiCleanedTitles(playlistId)
-                return@launch
-            }
-
             val useCleanedPlaylists = playlistPreferencesRepository.useAiCleanedTitlesPlaylistsFlow.first()
             val currentlyUsing = playlistId in useCleanedPlaylists
             val newUsing = !currentlyUsing
+            if (newUsing) {
+                val cleanedTitles = playlistPreferencesRepository
+                    .aiCleanedTitlesByPlaylistFlow.first()[playlistId]
+                    .orEmpty()
+                val currentSongIds = _uiState.value.currentPlaylistSongs.map { it.id }.toSet()
+                val cacheIsUsable = cleanedTitles.isNotEmpty() && cleanedTitles.keys.any { it in currentSongIds }
+                if (!cacheIsUsable) {
+                    // First-time toggle (or stale/mismatched cache): fetch AI cleaned titles.
+                    fetchAiCleanedTitles(playlistId)
+                    return@launch
+                }
+            }
+
             playlistPreferencesRepository.setUseAiCleanedTitles(playlistId, newUsing)
 
             _uiState.update {
@@ -1187,20 +1214,34 @@ class PlaylistViewModel @Inject constructor(
                 viewModelScope.launch {
                     val allReordered = playlistPreferencesRepository.aiReorderedSongIdsByPlaylistFlow.first()
                     val reorderedIds = allReordered[playlistId].orEmpty()
-                    if (reorderedIds.isEmpty()) {
+                    val currentSongIds = _uiState.value.currentPlaylistSongs.map { it.id }.toSet()
+                    val cacheIsUsable = reorderedIds.isNotEmpty() &&
+                        (currentSongIds.isEmpty() || reorderedIds.any { it in currentSongIds })
+                    if (!cacheIsUsable) {
+                        // Never generated, or cached ids no longer match this playlist: run AI again.
                         reorderPlaylistWithAi(playlistId)
                     } else {
+                        val cleanedTitles = playlistPreferencesRepository
+                            .aiCleanedTitlesByPlaylistFlow.first()[playlistId]
+                            .orEmpty()
+                        val hasUsableCleanedTitles = cleanedTitles.keys.any { it in currentSongIds }
                         playlistPreferencesRepository.setUseAiReorder(playlistId, true)
-                        playlistPreferencesRepository.setUseAiCleanedTitles(playlistId, true)
+                        if (hasUsableCleanedTitles) {
+                            playlistPreferencesRepository.setUseAiCleanedTitles(playlistId, true)
+                        }
                         playlistPreferencesRepository.setPlaylistSongOrderMode(
                             playlistId,
                             SortOption.SongAiOrder.storageKey
                         )
+                        val aiMode = PlaylistSongsOrderMode.Sorted(SortOption.SongAiOrder)
                         _uiState.update {
                             it.copy(
                                 isUsingAiReorder = true,
-                                isUsingAiCleanedTitles = true,
-                                currentPlaylistSongsSortOption = SortOption.SongAiOrder
+                                isUsingAiCleanedTitles = hasUsableCleanedTitles,
+                                hasAiCleanedTitles = cleanedTitles.isNotEmpty(),
+                                currentPlaylistSongsSortOption = SortOption.SongAiOrder,
+                                playlistSongsOrderMode = aiMode,
+                                playlistOrderModes = it.playlistOrderModes + (playlistId to aiMode)
                             )
                         }
                         loadPlaylistDetails(playlistId)
@@ -1219,6 +1260,7 @@ class PlaylistViewModel @Inject constructor(
         // If SongDefaultOrder is selected, reload the playlist to get original order
         if (sortOption == SortOption.SongDefaultOrder) {
             if (playlistId != null) {
+                _uiState.update { it.copy(isUsingAiReorder = false) }
                 viewModelScope.launch {
                     // Set order mode to Manual (which preserves original order)
                     playlistPreferencesRepository.setPlaylistSongOrderMode(
@@ -1244,6 +1286,7 @@ class PlaylistViewModel @Inject constructor(
             it.copy(
                 currentPlaylistSongs = sortedSongs,
                 currentPlaylistSongsSortOption = sortOption,
+                isUsingAiReorder = if (playlistId != null) false else it.isUsingAiReorder,
                 playlistSongsOrderMode = PlaylistSongsOrderMode.Sorted(sortOption),
                 playlistOrderModes = updatedModes
             )
@@ -1390,6 +1433,10 @@ class PlaylistViewModel @Inject constructor(
     private fun decodeOrderMode(value: String): PlaylistSongsOrderMode {
         return if (value == MANUAL_ORDER_MODE) {
             PlaylistSongsOrderMode.Manual
+        } else if (value == SortOption.SongAiOrder.storageKey) {
+            // SongAiOrder intentionally lives outside SortOption.SONGS (it is playlist-only),
+            // so fromStorageKey() would otherwise silently decode it as Title (A-Z).
+            PlaylistSongsOrderMode.Sorted(SortOption.SongAiOrder)
         } else {
             val option = SortOption.fromStorageKey(value, SortOption.SONGS, SortOption.SongTitleAZ)
             PlaylistSongsOrderMode.Sorted(option)

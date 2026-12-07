@@ -139,4 +139,133 @@ class AiPlaylistReorderServiceTest {
         assertThat(result["song1"]).isEqualTo("Lesson 1")
         assertThat(result["song2"]).isEqualTo("Lesson 2")
     }
+
+    @Test
+    fun `parseCleanedTitlesOnly handles array format`() {
+        val raw = """[{"id": "s1", "cleaned_title": "Lesson 1"}, {"id": "s2", "title": "Lesson 2"}]"""
+        val result = service.parseCleanedTitlesOnly(raw)
+
+        assertThat(result["s1"]).isEqualTo("Lesson 1")
+        assertThat(result["s2"]).isEqualTo("Lesson 2")
+    }
+
+    @Test
+    fun `reorderSongs maps synthetic and numeric keys back to real song ids`() = runBlocking {
+        val song1 = createMockSong(id = "5381", title = "Lesson 02")
+        val song2 = createMockSong(id = "5382", title = "Lesson 01")
+
+        // Some models echo the 1-based position instead of the synthetic id.
+        coEvery { aiHandler.generateContent(any(), AiSystemPromptType.COURSE_REORDER, any()) } returns
+            """{
+                "1": {"rank": 2, "cleaned_title": "02 - Second"},
+                "2": {"rank": 1, "cleaned_title": "01 - First"}
+            }"""
+
+        val result = service.reorderSongs(listOf(song1, song2))
+
+        assertThat(result.isSuccess).isTrue()
+        val reorderResult = result.getOrNull()!!
+        assertThat(reorderResult.orderedSongIds).containsExactly("5382", "5381").inOrder()
+        assertThat(reorderResult.cleanedTitles["5381"]).isEqualTo("02 - Second")
+        assertThat(reorderResult.cleanedTitles["5382"]).isEqualTo("01 - First")
+    }
+
+    @Test
+    fun `reorderSongs accepts array responses`() = runBlocking {
+        val song1 = createMockSong(id = "5381", title = "Lesson 02")
+        val song2 = createMockSong(id = "5382", title = "Lesson 01")
+
+        coEvery { aiHandler.generateContent(any(), AiSystemPromptType.COURSE_REORDER, any()) } returns
+            """[
+                {"id": "s1", "rank": 2, "cleaned_title": "02 - Second"},
+                {"id": "s2", "rank": 1, "cleaned_title": "01 - First"}
+            ]"""
+
+        val result = service.reorderSongs(listOf(song1, song2))
+
+        assertThat(result.isSuccess).isTrue()
+        val reorderResult = result.getOrNull()!!
+        assertThat(reorderResult.orderedSongIds).containsExactly("5382", "5381").inOrder()
+        assertThat(reorderResult.cleanedTitles["5381"]).isEqualTo("02 - Second")
+        assertThat(reorderResult.cleanedTitles["5382"]).isEqualTo("01 - First")
+    }
+
+    @Test
+    fun `cleanSongTitles maps synthetic keys back to real song ids`() = runBlocking {
+        val song1 = createMockSong(id = "5381", title = "[Bilibili] 01 - Basics.mp3")
+        val song2 = createMockSong(id = "5382", title = "[Bilibili] 02 - Intermediate.mp3")
+
+        coEvery { aiHandler.generateContent(any(), AiSystemPromptType.COURSE_RENAME, any()) } returns
+            """{
+                "s1": "01 - Basics",
+                "s2": "02 - Intermediate"
+            }"""
+
+        val result = service.cleanSongTitles(listOf(song1, song2))
+
+        assertThat(result.isSuccess).isTrue()
+        val titleMap = result.getOrNull()!!
+        assertThat(titleMap["5381"]).isEqualTo("01 - Basics")
+        assertThat(titleMap["5382"]).isEqualTo("02 - Intermediate")
+    }
+
+    @Test
+    fun `cleanSongTitles fails instead of silently succeeding when no ids match`() = runBlocking {
+        val song1 = createMockSong(id = "5381", title = "Lesson 01")
+        val song2 = createMockSong(id = "5382", title = "Lesson 02")
+
+        coEvery { aiHandler.generateContent(any(), AiSystemPromptType.COURSE_RENAME, any()) } returns
+            """{"totally_different_key": "Lesson 01", "another_key": "Lesson 02"}"""
+
+        val result = service.cleanSongTitles(listOf(song1, song2))
+
+        assertThat(result.isFailure).isTrue()
+    }
+
+    @Test
+    fun `parseRanksAndTitles accepts an ordered id array`() {
+        val (ranks, titles) = service.parseRanksAndTitles("""["s2", "s1"]""")
+
+        assertThat(ranks["s2"]).isEqualTo(1)
+        assertThat(ranks["s1"]).isEqualTo(2)
+        assertThat(titles).isEmpty()
+    }
+
+    @Test
+    fun `reorderSongs accepts an ordered real-id array`() = runBlocking {
+        val song1 = createMockSong(id = "5381", title = "Lesson 02")
+        val song2 = createMockSong(id = "5382", title = "Lesson 01")
+
+        coEvery { aiHandler.generateContent(any(), AiSystemPromptType.COURSE_REORDER, any()) } returns
+            """["5382", "5381"]"""
+
+        val result = service.reorderSongs(listOf(song1, song2))
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(result.getOrNull()!!.orderedSongIds).containsExactly("5382", "5381").inOrder()
+    }
+
+    @Test
+    fun `parseCleanedTitlesOnly accepts a positional title array`() {
+        val result = service.parseCleanedTitlesOnly("""["01 - Intro", "02 - Basics"]""")
+
+        assertThat(result["s1"]).isEqualTo("01 - Intro")
+        assertThat(result["s2"]).isEqualTo("02 - Basics")
+    }
+
+    @Test
+    fun `cleanSongTitles maps a positional title array back to real song ids`() = runBlocking {
+        val song1 = createMockSong(id = "5381", title = "[Bilibili] 01 - Basics.mp3")
+        val song2 = createMockSong(id = "5382", title = "[Bilibili] 02 - Intermediate.mp3")
+
+        coEvery { aiHandler.generateContent(any(), AiSystemPromptType.COURSE_RENAME, any()) } returns
+            """["01 - Basics", "02 - Intermediate"]"""
+
+        val result = service.cleanSongTitles(listOf(song1, song2))
+
+        assertThat(result.isSuccess).isTrue()
+        val titleMap = result.getOrNull()!!
+        assertThat(titleMap["5381"]).isEqualTo("01 - Basics")
+        assertThat(titleMap["5382"]).isEqualTo("02 - Intermediate")
+    }
 }
