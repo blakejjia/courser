@@ -1,6 +1,5 @@
 package com.theveloper.pixelplay.data.repository
 
-import com.theveloper.pixelplay.data.database.CourseProgressEntity
 import com.theveloper.pixelplay.data.model.Playlist
 import com.theveloper.pixelplay.data.model.Song
 import com.theveloper.pixelplay.data.preferences.PlaylistPreferencesRepository
@@ -111,8 +110,14 @@ class DailyLearningQueueBuilder @Inject constructor(
             val prioritySongs = priorityPlaylist.songIds.mapNotNull { allSongsMap[it] }
             if (prioritySongs.isEmpty()) continue
 
-            val progress = courseProgressRepository.getProgress(priorityId)
-            val (priorityStartIndex, _) = resolveCourseResumePoint(prioritySongs, progress)
+            val (priorityStartSong, _) = courseProgressRepository.resolveCourseResume(
+                courseId = priorityId,
+                courseName = priorityPlaylist.name,
+                songs = prioritySongs
+            )
+            val priorityStartIndex = prioritySongs
+                .indexOfFirst { it.id == priorityStartSong.id }
+                .coerceAtLeast(0)
 
             for (i in prioritySongs.indices) {
                 val songIndex = (priorityStartIndex + i) % prioritySongs.size
@@ -178,25 +183,5 @@ class DailyLearningQueueBuilder @Inject constructor(
             sessionTitle = targetPlaylist.name,
             sourceCourseId = targetPlaylist.id
         )
-    }
-
-    private fun resolveCourseResumePoint(
-        songs: List<Song>,
-        progress: CourseProgressEntity?
-    ): Pair<Int, Long> {
-        if (progress == null || songs.isEmpty()) return 0 to 0L
-
-        val lastIndex = songs.indexOfFirst { it.id == progress.currentSongId }
-        if (lastIndex == -1) return 0 to 0L
-
-        val duration = songs[lastIndex].duration
-        val position = progress.currentPositionMs
-
-        val isFinished = duration > 0L && (position >= duration * 0.95f || (duration - position) <= 5_000L)
-        return if (isFinished) {
-            ((lastIndex + 1) % songs.size) to 0L
-        } else {
-            lastIndex to position
-        }
     }
 }
