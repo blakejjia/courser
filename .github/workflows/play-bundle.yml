@@ -44,7 +44,7 @@ jobs:
           echo "GDRIVE_WEB_CLIENT_SECRET=${{ secrets.GDRIVE_WEB_CLIENT_SECRET }}" >> local.properties
 
       - name: Build Release App Bundle
-        run: ./gradlew :app:bundleRelease --no-daemon
+        run: ./gradlew :app:bundleRelease -Ppixelplay.enableAbiSplits=false --no-daemon --console=plain
 
       - name: Upload Play Store AAB
         uses: actions/upload-artifact@v4

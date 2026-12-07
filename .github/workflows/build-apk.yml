@@ -111,11 +111,13 @@ jobs:
           retention-days: 30
 
       - name: Create or Update GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && (github.event_name != 'workflow_dispatch' || inputs.build_type != 'debug')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create ${{ github.ref_name }} build-apks/*.apk \
+          # Debug APKs are signed with the ephemeral runner key, so they cannot update
+          # an installed release. Keep them as workflow artifacts, publish release only.
+          gh release create ${{ github.ref_name }} build-apks/Courser-release*.apk \
             --title "Courser ${{ github.ref_name }}" \
             --generate-notes || \
-          gh release upload ${{ github.ref_name }} build-apks/*.apk --clobber
+          gh release upload ${{ github.ref_name }} build-apks/Courser-release*.apk --clobber
