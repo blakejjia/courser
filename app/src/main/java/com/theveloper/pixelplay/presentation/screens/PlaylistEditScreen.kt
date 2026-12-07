@@ -835,6 +835,23 @@ fun PlaylistEditScreen(
                 )
                 currentPlaylist?.let { playlist ->
                     PlaylistSwitchItem(
+                        icon = rememberVectorPainter(Icons.AutoMirrored.Rounded.Sort),
+                        label = stringResource(R.string.playlist_action_use_ai_reorder),
+                        description = stringResource(R.string.playlist_action_use_ai_reorder_desc),
+                        checked = uiState.isUsingAiReorder,
+                        onCheckedChange = {
+                            playlistViewModel.toggleUseAiReorder(playlist.id)
+                        }
+                    )
+                    PlaylistActionItem(
+                        icon = rememberVectorPainter(Icons.Rounded.Refresh),
+                        label = stringResource(R.string.playlist_action_rerun_ai_reorder),
+                        onClick = {
+                            showPlaylistOptionsSheet = false
+                            playlistViewModel.rerunAiReorder(playlist.id)
+                        }
+                    )
+                    PlaylistSwitchItem(
                         icon = rememberVectorPainter(Icons.Rounded.DriveFileRenameOutline),
                         label = stringResource(R.string.playlist_action_use_ai_cleaned_title),
                         description = stringResource(R.string.playlist_action_use_ai_cleaned_title_desc),
