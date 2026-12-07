@@ -749,10 +749,11 @@ fun PlaylistEditScreen(
                                         onMoreOptionsClick = if (!isRemoveModeEnabled) stableOnMoreOptionsClick else null,
                                         onClick = {
                                             playerViewModel.playSongs(
-                                                localReorderableSongs,
-                                                song,
-                                                currentPlaylist.name,
-                                                currentPlaylist.id
+                                                songsToPlay = localReorderableSongs,
+                                                startSong = song,
+                                                queueName = currentPlaylist.name,
+                                                playlistId = currentPlaylist.id,
+                                                startPositionMs = song.playbackStartPositionMs
                                             )
                                         }
                                     )
@@ -1013,11 +1014,13 @@ fun PlaylistEditScreen(
                 },
                 onDismiss = { showSongInfoBottomSheet = false },
                 onPlaySong = {
+                    val songToPlay = songsInPlaylist.firstOrNull { it.id == currentSong.id } ?: currentSong
                     playerViewModel.playSongs(
                         songsToPlay = songsInPlaylist,
-                        startSong = currentSong,
+                        startSong = songToPlay,
                         queueName = currentPlaylist?.name ?: "Course",
                         playlistId = playlistId,
+                        startPositionMs = songToPlay.playbackStartPositionMs,
                         playlistCoverUri = currentPlaylist?.coverImageUri
                     )
                 },

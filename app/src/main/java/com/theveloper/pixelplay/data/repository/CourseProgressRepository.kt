@@ -51,7 +51,17 @@ class CourseProgressRepository @Inject constructor(
 
     /**
      * Resolves the starting song and starting position (ms) to resume a course.
-     * Looks at course progress first, then individual song engagement records.
+     *
+     * The course always resumes from the *last played* song — never from the first
+     * unplayed one, because lessons may be listened to out of order and unplayed
+     * tracks earlier in the list must not pull the user back to the front.
+     *
+     * The course cursor is authoritative (it is course-scoped and stores the exact
+     * position). When it is missing, the most recently played track is resolved
+     * from the per-song engagement timestamps.
+     *
+     * If the last played song is already finished, playback advances to the
+     * following song in course order and starts from 0ms.
      */
     suspend fun resolveCourseResume(
         courseId: String,
@@ -60,53 +70,56 @@ class CourseProgressRepository @Inject constructor(
     ): Pair<Song, Long> {
         if (songs.isEmpty()) return Song.emptySong() to 0L
 
-        // 1. Try finding course-level progress
-        val progress = findProgress(courseId, courseName)
-        val candidateSongId = progress?.currentSongId
-
-        if (candidateSongId != null) {
-            val idx = songs.indexOfFirst { it.id == candidateSongId }
-            if (idx >= 0) {
-                val candidateSong = songs[idx]
-                val duration = candidateSong.duration
-                val pos = progress.currentPositionMs.coerceAtLeast(0L)
-
-                // If track is finished (>= 90% or within 5s of end), advance to next track at 0ms
-                val isFinished = duration > 0L && (pos >= duration * 0.90f || (duration - pos) <= 5_000L)
-                return if (isFinished) {
-                    val nextIdx = (idx + 1) % songs.size
-                    songs[nextIdx] to 0L
-                } else {
-                    candidateSong to pos
-                }
-            }
-        }
-
-        // 2. If no course progress, check individual song engagement bookmarks
         val engagements = getSongEngagements(songs.map { it.id })
-        val inProgressSong = songs.firstOrNull { song ->
-            val eng = engagements[song.id]
-            eng != null && !eng.isCompleted && eng.lastResumePositionMs > 0L
-        }
-        if (inProgressSong != null) {
-            val eng = engagements[inProgressSong.id]
-            val pos = eng?.lastResumePositionMs ?: 0L
-            return inProgressSong to pos
+        val progress = findProgress(courseId, courseName)
+
+        // 1. Course cursor: the song the user last listened to within this course.
+        val cursorSong = progress?.currentSongId?.let { cursorSongId ->
+            songs.firstOrNull { it.id == cursorSongId }
         }
 
-        // 3. Find the first uncompleted song in the course
-        val firstUncompleted = songs.firstOrNull { song ->
-            val eng = engagements[song.id]
-            eng == null || !eng.isCompleted
-        }
-        if (firstUncompleted != null) {
-            val eng = engagements[firstUncompleted.id]
-            val pos = eng?.lastResumePositionMs ?: 0L
-            return firstUncompleted to pos
+        // 2. No cursor: fall back to the most recently played song, ignoring any
+        //    unplayed tracks that happen to sit earlier in the course.
+        val lastPlayedSong = cursorSong ?: songs
+            .mapNotNull { song ->
+                engagements[song.id]
+                    ?.takeIf { it.lastPlayedTimestamp > 0L }
+                    ?.let { engagement -> song to engagement.lastPlayedTimestamp }
+            }
+            .maxByOrNull { (_, lastPlayedTimestamp) -> lastPlayedTimestamp }
+            ?.first
+
+        if (lastPlayedSong == null) {
+            // Nothing has ever been played in this course: start from the top.
+            return songs.first() to 0L
         }
 
-        // 4. Default: first song at 0ms
-        return songs.first() to 0L
+        val lastPlayedIndex = songs.indexOfFirst { it.id == lastPlayedSong.id }
+        val engagement = engagements[lastPlayedSong.id]
+        val lastPositionMs = if (cursorSong != null) {
+            progress.currentPositionMs.coerceAtLeast(0L)
+        } else {
+            engagement?.lastResumePositionMs?.coerceAtLeast(0L) ?: 0L
+        }
+
+        return if (isTrackFinished(lastPlayedSong, engagement, lastPositionMs)) {
+            val nextIndex = (lastPlayedIndex + 1) % songs.size
+            songs[nextIndex] to 0L
+        } else {
+            lastPlayedSong to lastPositionMs
+        }
+    }
+
+    private fun isTrackFinished(
+        song: Song,
+        engagement: SongEngagementEntity?,
+        positionMs: Long
+    ): Boolean {
+        if (engagement?.isCompleted == true) return true
+        val durationMs = song.duration
+        if (durationMs <= 0L) return false
+        val thresholdMs = (durationMs * COMPLETION_THRESHOLD).toLong()
+        return positionMs >= thresholdMs || (durationMs - positionMs) <= 5_000L
     }
 
     suspend fun getRecentlyPlayedCourses(limit: Int = 10): List<CourseProgressEntity> =

@@ -2928,8 +2928,10 @@ class PlayerViewModel @Inject constructor(
             val hydrated = withContext(Dispatchers.IO) {
                 musicRepository.getSong(song.id).first()
             } ?: return@launch
+            // Preserve learning progress (resume position / completion) after hydration.
+            val enriched = courseProgressRepository?.enrichSongWithProgress(hydrated) ?: hydrated
             if (_selectedSongForInfo.value?.id == song.id) {
-                _selectedSongForInfo.value = hydrated
+                _selectedSongForInfo.value = enriched
             }
         }
     }

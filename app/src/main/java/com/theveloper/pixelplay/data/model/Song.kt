@@ -59,6 +59,15 @@ data class Song(
             else -> false
         }
 
+    /**
+     * Position (ms) playback should start from when the user taps this track.
+     *
+     * In-progress tracks resume from where they were left off; finished tracks
+     * always restart from the beginning.
+     */
+    val playbackStartPositionMs: Long
+        get() = if (isCompletedTrack) 0L else resumePositionMs.coerceAtLeast(0L)
+
     val isLocal: Boolean
         get() = telegramFileId == null &&
             neteaseId == null &&

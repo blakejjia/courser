@@ -68,6 +68,31 @@ class SongProgressTest {
     }
 
     @Test
+    fun playbackStartPositionMs_forInProgressSong_resumesFromSavedPosition() {
+        val song = createSong(durationMs = 100_000L, resumePositionMs = 42_000L, isCompleted = false)
+        assertEquals(42_000L, song.playbackStartPositionMs)
+    }
+
+    @Test
+    fun playbackStartPositionMs_forFinishedSong_startsFromZero() {
+        // Played past the 90% completion threshold.
+        val song = createSong(durationMs = 100_000L, resumePositionMs = 95_000L, isCompleted = false)
+        assertEquals(0L, song.playbackStartPositionMs)
+    }
+
+    @Test
+    fun playbackStartPositionMs_forCompletedSongWithClearedPosition_startsFromZero() {
+        val song = createSong(durationMs = 100_000L, resumePositionMs = 0L, isCompleted = true)
+        assertEquals(0L, song.playbackStartPositionMs)
+    }
+
+    @Test
+    fun playbackStartPositionMs_forUnplayedSong_startsFromZero() {
+        val song = createSong(durationMs = 100_000L, resumePositionMs = 0L, isCompleted = false)
+        assertEquals(0L, song.playbackStartPositionMs)
+    }
+
+    @Test
     fun resolveCoursePlaylistId_withExplicitFallback_returnsFallback() {
         val song = createSong().copy(path = "/storage/emulated/0/Courses/Spanish/Lesson1.mp3")
         val playlistId = song.resolveCoursePlaylistId("custom_playlist_id")

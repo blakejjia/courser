@@ -346,6 +346,7 @@ fun PlaylistDefaultScreen(
                                         startSong = song,
                                         queueName = currentPlaylist.name,
                                         playlistId = currentPlaylist.id,
+                                        startPositionMs = song.playbackStartPositionMs,
                                         playlistCoverUri = currentPlaylist.coverImageUri
                                     )
                                 }
@@ -404,11 +405,13 @@ fun PlaylistDefaultScreen(
                     },
                     onDismiss = { showSongInfoBottomSheet = false },
                     onPlaySong = {
+                        val songToPlay = songs.firstOrNull { it.id == currentSong.id } ?: currentSong
                         playerViewModel.playSongs(
                             songsToPlay = songs,
-                            startSong = currentSong,
+                            startSong = songToPlay,
                             queueName = currentPlaylist?.name ?: "Course",
-                            playlistId = currentPlaylist?.id ?: currentSong.resolveCoursePlaylistId(playlistId),
+                            playlistId = currentPlaylist?.id ?: songToPlay.resolveCoursePlaylistId(playlistId),
+                            startPositionMs = songToPlay.playbackStartPositionMs,
                             playlistCoverUri = currentPlaylist?.coverImageUri
                         )
                     },
