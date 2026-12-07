@@ -210,8 +210,20 @@ fun SetupScreen(
                     }
                 },
                 onFinishClicked = {
-                    setupViewModel.setSetupComplete()
-                    onSetupComplete()
+                    // Guard against finishing while a required permission is still missing:
+                    // MainActivity only leaves the setup flow when isSetupComplete && permissionsValid,
+                    // so tapping "All Set" without the media permission used to do nothing at all.
+                    if (requiredPermissionsGrantedNow(context)) {
+                        setupViewModel.setSetupComplete()
+                        onSetupComplete()
+                    } else {
+                        setupViewModel.checkPermissions(context)
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.setup_toast_grant_all_permissions),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             )
         }
@@ -237,6 +249,10 @@ fun SetupScreen(
             ) {
                 when (page) {
                     SetupPage.Welcome -> WelcomePage()
+                    SetupPage.MediaPermission -> MediaPermissionPage(
+                        uiState = uiState,
+                        onPermissionStateUpdated = { setupViewModel.checkPermissions(context) }
+                    )
                     SetupPage.NotificationsPermission -> NotificationsPermissionPage(
                         uiState = uiState,
                         onPermissionStateUpdated = { setupViewModel.checkPermissions(context) }
@@ -377,6 +393,52 @@ fun WelcomePage() {
 
         Spacer(modifier = Modifier.height(16.dp))
     }
+}
+
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+fun MediaPermissionPage(
+    uiState: SetupUiState,
+    onPermissionStateUpdated: () -> Unit
+) {
+    val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        listOf(Manifest.permission.READ_MEDIA_AUDIO)
+    } else {
+        listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
+    val permissionState = rememberMultiplePermissionsState(permissions = permissions)
+
+    val mediaIcons = persistentListOf(
+        R.drawable.rounded_music_note_24,
+        R.drawable.rounded_album_24,
+        R.drawable.rounded_library_music_24,
+        R.drawable.rounded_artist_24,
+        R.drawable.rounded_playlist_play_24
+    )
+
+    val isGranted = uiState.mediaPermissionGranted || permissionState.allPermissionsGranted
+
+    LaunchedEffect(permissionState.allPermissionsGranted) {
+        onPermissionStateUpdated()
+    }
+
+    PermissionPageLayout(
+        title = stringResource(R.string.setup_permission_media_title),
+        granted = isGranted,
+        description = stringResource(R.string.setup_permission_media_description),
+        buttonText = if (isGranted) {
+            stringResource(R.string.setup_permission_granted)
+        } else {
+            stringResource(R.string.setup_grant_media_permission)
+        },
+        buttonEnabled = !isGranted,
+        icons = mediaIcons,
+        onGrantClicked = {
+            if (!isGranted) {
+                permissionState.launchMultiplePermissionRequest()
+            }
+        }
+    )
 }
 
 @OptIn(ExperimentalPermissionsApi::class)
@@ -669,6 +731,7 @@ fun PermissionPageLayout(
 
 sealed class SetupPage {
     object Welcome : SetupPage()
+    object MediaPermission : SetupPage()
     object NotificationsPermission : SetupPage()
     object GDriveSignIn : SetupPage()
     object AddCourse : SetupPage()
@@ -678,7 +741,10 @@ sealed class SetupPage {
 
 private fun buildSetupPages(sdkInt: Int): List<SetupPage> {
     val pages = mutableListOf<SetupPage>(
-        SetupPage.Welcome
+        SetupPage.Welcome,
+        // Local course folders are indexed through MediaStore, so the media
+        // permission has to be requested before the library can ever be built.
+        SetupPage.MediaPermission
     )
 
     if (sdkInt >= Build.VERSION_CODES.TIRAMISU) {
@@ -711,6 +777,9 @@ private fun isPermissionGateSatisfied(
     uiState: SetupUiState
 ): Boolean {
     return when (page) {
+        SetupPage.MediaPermission -> {
+            uiState.mediaPermissionGranted || hasMediaPermissionNow(context)
+        }
         SetupPage.NotificationsPermission -> {
             uiState.notificationsPermissionGranted ||
                 Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -721,6 +790,24 @@ private fun isPermissionGateSatisfied(
         }
         else -> true
     }
+}
+
+private fun requiredPermissionsGrantedNow(context: Context): Boolean {
+    val notificationsGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+    return hasMediaPermissionNow(context) && notificationsGranted
+}
+
+private fun hasMediaPermissionNow(context: Context): Boolean {
+    val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Manifest.permission.READ_MEDIA_AUDIO
+    } else {
+        Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+    return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 }
 
 private fun isIgnoringBatteryOptimizationsNow(context: Context): Boolean {
@@ -835,6 +922,21 @@ fun SetupBottomBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val isLastPage = pagerState.currentPage == pagerState.pageCount - 1
+                    val isPrimaryButtonEnabled = if (isLastPage) {
+                        isFinishButtonEnabled
+                    } else {
+                        isNextButtonEnabled
+                    }
+                    val containerColor = if (isPrimaryButtonEnabled) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    }
+                    val contentColor = if (isPrimaryButtonEnabled) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
 
                     MediumExtendedFloatingActionButton(
                         onClick = {
@@ -850,6 +952,8 @@ fun SetupBottomBar(
                             cornerRadiusBL = animatedBottomStart.dp,
                             smoothnessAsPercentBL = 60
                         ),
+                        containerColor = containerColor,
+                        contentColor = contentColor,
                         modifier = Modifier
                             .rotate(if (animated) animatedRotation else 0f),
                         elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)

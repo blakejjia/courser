@@ -38,7 +38,8 @@ data class SetupUiState(
     val gDriveUserEmail: String? = null
 ) {
     val allPermissionsGranted: Boolean
-        get() = (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || notificationsPermissionGranted)
+        get() = mediaPermissionGranted &&
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || notificationsPermissionGranted)
 }
 
 sealed interface SetupEvent {
